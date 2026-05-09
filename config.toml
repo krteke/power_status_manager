@@ -1,0 +1,11 @@
+batteries = ["BAT1"]
+
+[ac_config]
+refresh_rate = 120.002
+# blur = true
+# noctalia_preformance_mode = false
+
+[battery_config]
+refresh_rate = 60.000
+# blur = false
+# noctalia_preformance_mode = true
