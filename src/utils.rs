@@ -30,7 +30,24 @@ pub fn apply(state: PowerState, config: &Config) -> Result<()> {
         restore_backup(&path)?;
     }
 
+    if let Some(enable) = profile.noctalia_preformance_mode {
+        noctalia_performance_mode(enable)?;
+    }
+
     Ok(())
+}
+
+fn noctalia_performance_mode(enable: bool) -> Result<ExitStatus> {
+    let arg = if enable {
+        "enableNoctaliaPerformance"
+    } else {
+        "disableNoctaliaPerformance"
+    };
+
+    Command::new("qs")
+        .args(["-c", "noctalia-shell", "ipc", "call", "powerProfile", arg])
+        .status()
+        .context("Failed to apply noctalia performance mode")
 }
 
 fn apply_display(output: &str, resolution: &str, refresh_rate: &str) -> Result<ExitStatus> {
