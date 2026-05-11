@@ -4,14 +4,14 @@ use std::time::{Duration, Instant};
 use crate::{
     battery::{BatteryState, StatusPaths, power_supply_paths},
     configs::{Config, load_config},
+    utils::apply,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum PowerState {
+pub enum PowerState {
     Ac,
     Battery,
     LowBattery,
-    Unknown,
 }
 
 #[derive(Debug, PartialEq)]
@@ -64,7 +64,10 @@ impl Service {
     }
 
     pub fn scan_and_try_apply(&mut self) -> Result<()> {
-        let power_state = self.scan_state()?;
+        let Some(power_state) = self.scan_state()? else {
+            tracing::info!("Unknown battery status");
+            return Ok(());
+        };
 
         match self.stable_state {
             Some(state) if state == power_state => {
@@ -87,7 +90,7 @@ impl Service {
                             "duration since pending_state change exceeds confirm_interval_ms, updating stable_state"
                         );
 
-                        self.update_stable_status(power_state);
+                        self.update_stable_status(power_state)?;
                     }
                 }
                 None => {
@@ -95,7 +98,7 @@ impl Service {
                 }
             },
             None => {
-                self.update_stable_status(power_state);
+                self.update_stable_status(power_state)?;
             }
         }
 
@@ -113,12 +116,14 @@ impl Service {
         });
     }
 
-    fn update_stable_status(&mut self, state: PowerState) {
+    fn update_stable_status(&mut self, state: PowerState) -> Result<()> {
         self.stable_state = Some(state);
         self.pending_status = None;
+
+        apply(state, &self.config)
     }
 
-    fn scan_state(&self) -> Result<PowerState> {
+    fn scan_state(&self) -> Result<Option<PowerState>> {
         let result = self.battery.scan_power_supply()?;
 
         let persent = result.percent;
@@ -129,13 +134,15 @@ impl Service {
     }
 }
 
-fn power_state(battery: BatteryState, config: &Config, persent: f64) -> PowerState {
+fn power_state(battery: BatteryState, config: &Config, persent: f64) -> Option<PowerState> {
     match battery {
-        BatteryState::Charging | BatteryState::NotCharging | BatteryState::Full => PowerState::Ac,
-        BatteryState::Discharging if persent <= config.low_battery_percent => {
-            PowerState::LowBattery
+        BatteryState::Charging | BatteryState::NotCharging | BatteryState::Full => {
+            Some(PowerState::Ac)
         }
-        BatteryState::Discharging => PowerState::Battery,
-        BatteryState::Unknown => PowerState::Unknown,
+        BatteryState::Discharging if persent <= config.low_battery_percent => {
+            Some(PowerState::LowBattery)
+        }
+        BatteryState::Discharging => Some(PowerState::Battery),
+        BatteryState::Unknown => None,
     }
 }

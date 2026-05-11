@@ -7,8 +7,10 @@ use crate::{configs::watch_config_file, logging::init_tracing, service::Service}
 
 mod battery;
 mod configs;
+mod kdl;
 mod logging;
 mod service;
+mod utils;
 
 pub enum Event {
     ConfigChanged,
