@@ -18,6 +18,8 @@ pub fn apply(state: PowerState, config: &Config) -> Result<()> {
 
     let profile = config.to_profile(state);
     let content = render_niri_kdl(&profile);
+    tracing::debug!("kdl content: {}", content);
+
     fs::write(&path, content)?;
 
     apply_display(&config.output, &profile.resolution, &profile.refresh_rate)?;

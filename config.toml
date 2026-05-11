@@ -9,15 +9,18 @@ confirm_interval_ms = 500
 [ac_profile]
 refresh_rate = "120.002"
 resolution = "3072x1920"
-# blur = true
+blur = true
 # noctalia_preformance_mode = false
 
 [battery_profile]
 refresh_rate = "60.000"
 resolution = "3072x1920"
-# blur = false
+blur = false
+opacity = 1.0
 # noctalia_preformance_mode = true
 
 [low_battery_profile]
 refresh_rate = "60.000"
 resolution = "3072x1920"
+blur = false
+opacity = 1.0

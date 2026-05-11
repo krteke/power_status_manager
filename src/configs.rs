@@ -39,6 +39,7 @@ pub struct Profile {
     pub resolution: String,
     pub refresh_rate: String,
     pub blur: Option<bool>,
+    pub opacity: Option<f32>,
     pub noctalia_preformance_mode: Option<bool>,
 }
 
